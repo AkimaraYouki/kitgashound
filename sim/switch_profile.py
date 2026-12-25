@@ -1,6 +1,6 @@
 """정강이 리밋 스위치 레버가 벽에 얼마나 눌리는지 — 주행 자세 vs 걷기 자세 앞면 그림 (export 20, limit_*_open / _closed 좌표틀).
 
-  cd ~/arduino_quad && python3 switch_profile.py [--shift MM] → docs/발표자료/스위치_레버_눌림.png
+  cd sim && python3 switch_profile.py [--shift MM] → docs/발표자료/스위치_레버_눌림.png
 레버를 뺀 단단한 부품(정강이 부품 + 바퀴)의 앞끝을 높이별로 광선으로 재고, 높은 벽(60 mm)이 그 앞끝에서 멈출 때
 레버 끝이 open → closed 움직임의 몇 % 까지 밀리는지 계산. --shift 는 스위치를 누르는 방향으로 그만큼 앞으로 옮겨 본 값.
 """

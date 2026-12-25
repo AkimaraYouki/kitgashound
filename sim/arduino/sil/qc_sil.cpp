@@ -1,5 +1,5 @@
 // SIL: ESP32 제어 코어를 PC 공유 라이브러리로 (파이썬 ctypes → MuJoCo). 펌웨어와 같은 qc_*.h 를 그대로 씀.
-#include "../mission_esp32/qc_robot.h"
+#include "../../../firmware/servo_zero_assembly/qc_robot.h"
 using namespace qc;
 static float f(double x) { return x != x ? NONE : (float)x; }   // NaN = 값 없음
 extern "C" {

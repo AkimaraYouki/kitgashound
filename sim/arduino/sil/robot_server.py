@@ -1,7 +1,7 @@
 """PC 가짜 로봇: ESP32 펌웨어와 같은 제어 코드(libqc.so)를 MuJoCo 에서 실시간으로 돌리고 Wi-Fi 와 같은 TCP 한 줄 프로토콜로 연다.
 안드로이드 앱(android_app)을 실기 없이 시험할 때 씀. 블루투스 경보 채널은 없음 (경보는 Wi-Fi 로도 같이 감).
 
-  cd ~/arduino_quad && QUAD_ROBOT=robot_dynamic2 python3 arduino/sil/robot_server.py demo --view
+  cd sim && QUAD_ROBOT=robot_dynamic2 python3 arduino/sil/robot_server.py demo --view
   앱 연결 주소: 에뮬레이터면 10.0.2.2:3333, 같은 공유기의 휴대폰이면 이 PC 의 IP:3333.
 처음엔 펌웨어처럼 대기 모드. 앱에서 대회 코스 주행(M,C)·미로(M,Z)·수동(M,M) 을 누르면 움직임.
 펌웨어만 처리하는 명령(T 원시값, X 간섭 점검, B 통신 상태, C,S 저장)은 여기서 펌웨어와 같은 형식으로 답함.

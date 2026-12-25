@@ -1,4 +1,4 @@
-"""시험 코스 모음 — 같은 미션 제어기(mission.py)를 여러 상황에서 돌려 봄 (2026-11-25 사용자: "올라운드 되게").
+"""시험 코스 모음 — 같은 미션 제어기(mission.py)를 여러 상황에서 돌려 봄.
 
   QUAD_ROBOT=robot_dynamic2 python3 courses.py                 # 모든 코스 → 결과 표 + out_<robot>/courses/<코스>.png
   QUAD_ROBOT=robot_dynamic2 python3 courses.py pop30 maze7     # 고른 코스만

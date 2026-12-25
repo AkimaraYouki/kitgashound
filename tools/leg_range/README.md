@@ -38,7 +38,7 @@ v13 에서 바뀐 메시: adep2, part_4, part_5, part_7. 다음 병목은 part_4
 
 ## 실행
 ```bash
-cd ~/Desktop/leg_range
+cd tools/leg_range
 ~/.placo-env/bin/python analyze.py   # 충돌 해석 (pinocchio + hpp-fcl, 약 30 s, 24 코어)
 ~/.placo-env/bin/python plot.py      # plots/1~4
 python3 play.py                      # pygame 애니메이션 (A 자동 / E 범위 / M 수동 / ←→↑↓ / Z 조건)

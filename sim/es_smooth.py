@@ -2,7 +2,7 @@
 몸 위아래 가속 · 롤/피치 각속도 · 관절 저크 · 기울기를 줄이고, 속도·회전은 지금의 85 % 이상 유지.
 
   QUAD_ROBOT=robot_dynamic4 python3 es_smooth.py --mass 1.0 1.4 --gens 80
-  → out_robot_dynamic4/gaits_dog_smooth.json, es_smooth_log.txt, ~/Desktop/servo_zero_assembly/qc_walk_table.h (원본은 .orig)
+  → out_robot_dynamic4/gaits_dog_smooth.json, es_smooth_log.txt, firmware/servo_zero_assembly/qc_walk_table.h (원본은 .orig)
 
 질량: 시뮬 모델은 전체 1.0 kg (몸통 0.492). --mass 로 실제 전체 질량 [kg] 을 주면 몸통 질량을 늘려 맞춤.
 """
@@ -29,7 +29,7 @@ BASE_M, REST_M = 0.49166359, 1.0 - 0.49166359
 # ==================================================================
 
 OUT = os.path.join(HERE, f"out_{os.environ['QUAD_ROBOT']}")
-TOOL = os.path.expanduser("~/Desktop/servo_zero_assembly")
+TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "firmware", "servo_zero_assembly")
 
 
 def tune():

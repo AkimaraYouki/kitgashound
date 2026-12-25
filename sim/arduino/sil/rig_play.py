@@ -1,7 +1,7 @@
 """리깅 키프레임 (rig_gui.py 저장 파일) 을 MuJoCo 물리로 재생 (12-19).
   실기와 같게: 1.57 kg 몸, 리깅 앱처럼 0.05 s 마다 사이 각도를 보냄, 서보 `q` 는 90°/s 로 따라감,
   바퀴 `wh` 세기 → TT 모터, 세기 0 = 풀림 (L298N IN1 = IN2 = 0), 다리끼리 · 턱 충돌 켬.
-  cd ~/arduino_quad && python3 arduino/sil/rig_play.py ~/Desktop/servo_zero_assembly/rigs/climb75.json
+  cd sim && python3 arduino/sil/rig_play.py ../firmware/servo_zero_assembly/rigs/climb75.json
   환경 변수: COMY=-40 (무게중심 mm), BOX=75 (턱 mm, 파일 값 우선), GAP=30 (앞바퀴 앞면 ~ 턱 mm), COAST=0.005 (풀린 바퀴 마찰 N·m),
             VIEW=1 (창으로 보기), VIEW_SPEED=0.5, MESH=1 (FCL 메시 겹침 검사)"""
 import json, math, os, sys

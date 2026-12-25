@@ -1,4 +1,4 @@
-"""SIL — ESP32 펌웨어 제어 코어 (arduino/mission_esp32/qc_*.h) 를 MuJoCo 에서 그대로 돌려 파이썬 제어기(mission.py)와 비교.
+"""SIL — 메가 펌웨어 제어 코어 (firmware/servo_zero_assembly/qc_*.h) 를 MuJoCo 에서 그대로 돌려 파이썬 제어기(mission.py)와 비교.
 
   cd ~/arduino_quad && QUAD_ROBOT=robot_dynamic2 python3 arduino/sil/sil.py demo walk 0     # 코스 이름|arena|climb, wheel|walk, 잡음 시드
   (먼저 arduino/sil/build.sh 로 libqc.so)

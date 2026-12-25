@@ -18,7 +18,7 @@
 </p>
 <p align="center"><sub>위: 복도 코스 주행(실기, 7배속), 4족 보행(실기, 2배속). 아래: 75mm 턱 넘기. 왼쪽이 실기, 오른쪽이 같은 관절 각도 표를 넣은 시뮬레이션입니다.</sub></p>
 
-<p align="center"><a href="#개요">개요</a> · <a href="#하드웨어">하드웨어</a> · <a href="#기구학">기구학</a> · <a href="#제어-구조">제어 구조</a> · <a href="#결과">결과</a> · <a href="#시행착오">시행착오</a> · <a href="#발표-자료와-보고서">발표 자료와 보고서</a> · <a href="#폴더-구조">폴더 구조</a> · <a href="#실행">실행</a> · <a href="#복구-상태">복구 상태</a></p>
+<p align="center"><a href="#개요">개요</a> · <a href="#하드웨어">하드웨어</a> · <a href="#기구학">기구학</a> · <a href="#제어-구조">제어 구조</a> · <a href="#결과">결과</a> · <a href="#시행착오">시행착오</a> · <a href="#발표-자료">발표 자료</a> · <a href="#폴더-구조">폴더 구조</a> · <a href="#실행">실행</a></p>
 
 ## 개요
 
@@ -143,15 +143,12 @@ $$q_k = \cos^{-1}\frac{y^2 + z^2 - 2L^2}{2L^2}, \qquad q_h = \operatorname{atan2
 | 턱 넘기 중 넘어짐 | 서보 처짐이 무게중심 쏠림을 키움 | 리깅 각도 표 방식으로 변경 |
 | 걸을수록 한쪽이 올라감 | 걷는 가속도 때문에 IMU 기울기를 잘못 읽음 | 걷기에서는 IMU 수평 유지를 뺌 |
 
-## 발표 자료와 보고서
+## 발표 자료
 
 | 자료 | 파일 |
 |---|---|
 | 최종 발표 (41장, 영상 포함) | [모빌리티기초설계2 4조 최종발표.pptx](docs/presentations/모빌리티기초설계2%204조%20최종발표.pptx) |
-| 최종 발표 초안30 | [모빌리티기초설계2 4조 최종발표 초안30.pptx](docs/presentations/모빌리티기초설계2%204조%20최종발표%20초안30.pptx) |
 | 박수호 발표 대본 | [박수호 발표 대본.pdf](docs/presentations/박수호%20발표%20대본.pdf) |
-| 개인 개발 보고서 | [docs/reports](docs/reports) |
-| 4조가 A+를 받아야 하는 이유 | [docs/reports](docs/reports) |
 
 | 영상 | 내용 |
 |---|---|
@@ -169,45 +166,35 @@ $$q_k = \cos^{-1}\frac{y^2 + z^2 - 2L^2}{2L^2}, \qquad q_h = \operatorname{atan2
 
 ```
 firmware/
-  quad_patrol/          제출한 메가 펌웨어 (한 파일판, hex 포함)
-  quad_patrol_split/quad_patrol/
-                        같은 펌웨어를 파일로 나눈 판
-  variants/             조립 GUI 펌웨어(servo_zero_assembly), mission_mega, 배선과 초음파 시험
-  compile_cache/        위 코드를 되살린 아두이노 컴파일 캐시 원본
-sim/                    MuJoCo 시뮬레이션, 걸음 최적화, 턱 넘기, 코스와 FSM
+  quad_patrol/          메가 펌웨어 (코스 주행, 턱 넘기, 보행, 가스 경보)
+  servo_zero_assembly/  조립 GUI와 함께 쓰는 펌웨어 (서보 영점, 자세, 리깅 재생)
+  tests/                배선 점검, 초음파 5개 시험
+sim/                    MuJoCo 시뮬레이션, 걸음 최적화, 턱 넘기, 코스 FSM, SIL
 tools/
   servo_zero_assembly/  서보 영점 조립 GUI, 턱 넘기 각도 표(리깅) 도구
   leg_range/            다리 충돌 각도 분석
 docs/
-  presentations/        최종 발표 pptx, 대본 pdf
-  reports/              개인 개발 보고서, A+ 이유서
-  videos/               발표에 쓴 영상
+  presentations/        최종 발표 pptx, 발표 대본 pdf
+  videos/               실기와 시뮬레이션 영상
   media/                README 그림과 GIF
-  slide_images/         발표 슬라이드에 들어간 그림 (final_p쪽번호)
-  build_scripts/        발표 그림과 슬라이드를 만든 스크립트
+  slide_images/         발표 슬라이드 그림 (p쪽번호)
 ```
 
 ## 실행
 
 펌웨어는 외부 라이브러리 없이 짰습니다. 센서와 PCA9685 드라이버도 데이터시트를 보고 직접 구현했습니다.
 
-보드 패키지 arduino:avr 1.8.8로 다시 컴파일하면 플래시 105,334B(41%), 전역 변수 5,354B(65%)입니다.
+arduino:avr 1.8.8 기준으로 플래시 105,334B(41%), 전역 변수 5,354B(65%)를 씁니다.
 
 ```bash
 arduino-cli compile --fqbn arduino:avr:mega firmware/quad_patrol
 arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:mega firmware/quad_patrol
 ```
 
-서보 영점과 자세는 USB로 연결한 뒤 조립 GUI로 맞춥니다(pyserial 필요).
+서보 영점과 자세는 `firmware/servo_zero_assembly`를 올리고 USB로 연결한 뒤 조립 GUI로 맞춥니다(pyserial 필요).
 
 ```bash
 python3 tools/servo_zero_assembly/servo_gui.py
 ```
 
-## 복구 상태
-
-2026.12.26 원본이 있던 SSD가 포맷되어, 이 저장소는 남은 자료로 다시 모은 것입니다.
-
-- 펌웨어는 아두이노 컴파일 캐시에서 되살렸습니다.
-- 시뮬레이션 코드와 발표 제작 스크립트는 작업 기록에서 되살렸습니다. 마지막 판이 아닐 수 있고, 로봇 모델(URDF와 메시) 파일이 없어서 시뮬레이션은 그대로 돌아가지 않습니다.
-- 사진과 영상은 발표 파일 안에 들어 있던 것을 꺼냈습니다. 실기 사진과 영상 원본, 관제 앱 소스는 없습니다.
+시뮬레이션 파일별 설명은 [sim/README.md](sim/README.md)에 있습니다.

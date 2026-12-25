@@ -1,4 +1,4 @@
-"""턱 넘기 키프레임 만들기 (12-19): 사용자 순서 그대로 발 위치 (고관절 기준 앞뒤 y · 아래 h, m) → URDF 각 → rigs/*.json.
+"""턱 넘기 키프레임 만들기 (12-19): 직접 정한 순서 그대로 발 위치 (고관절 기준 앞뒤 y · 아래 h, m) → URDF 각 → rigs/*.json.
   순서: 몸 올리고 앞발 하나씩 턱 위로 → 앞으로 가며 몸을 턱 쪽으로 기울여 뒷바퀴를 턱에 붙임 → 뒷다리 하나씩 들어 옮김 → 160 mm 로.
   cd ~/arduino_quad && python3 arduino/sil/climb_rig.py [출력.json]   →  rig_play.py 로 물리 재생, rig_gui.py 로 열어 고치기"""
 import json, math, os, sys
@@ -7,7 +7,7 @@ L_LINK, KNEE_SAFE = 0.100, 127.0
 SIDE = [-1, -1, 1, 1, -1, -1, 1, 1]                 # URDF 각 = side × 펌웨어 관절각 (rig_gui.JOINTS)
 LIM = [(-90, 90), (-180, 0), (-90, 90), (-45, 135), (-90, 90), (-180, 0), (-90, 90), (0, 180)]
 LEGS = ("FL", "FR", "BL", "BR")
-OUT = os.path.expanduser("~/Desktop/servo_zero_assembly/rigs/climb75.json")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../firmware/servo_zero_assembly/rigs/climb75.json")
 
 
 def ik(y, h):

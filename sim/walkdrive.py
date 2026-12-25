@@ -1,4 +1,4 @@
-"""걷기만으로 주행 (2026-11-24 사용자: "완전히 걷는 거만으로") — 바퀴는 잠그고 사용자 트롯(gaits_dog.json 'fwd')을
+"""걷기만으로 주행 — 바퀴는 잠그고 트롯(gaits_dog.json 'fwd')을
 좌우 보폭 배율로 재생. 미션 제어기(mission.py)가 내는 좌우 PWM 을 그대로 받아 바퀴 대신 다리로 움직임.
 
   QUAD_ROBOT=robot_dynamic2 python3 walkdrive.py            # 평지 보정 (직진·곡선·제자리 회전 속도)

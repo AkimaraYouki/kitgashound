@@ -31,7 +31,7 @@ for k in range(N):
 L.append("};")
 L.append(f"constexpr unsigned char WK_AIR[{N}] = {{" + ", ".join(str(int(sum(int(W.air[k, i]) << i for i in range(4)))) for k in range(N)) + "};   // 비트 i = 다리 i 공중")
 L.append("}  // namespace qc")
-out = os.path.join(ROOT, "arduino", "mission_esp32", "qc_walk_table.h")
+out = os.path.join(ROOT, "..", "firmware", "servo_zero_assembly", "qc_walk_table.h")
 open(out, "w").write("\n".join(L) + "\n")
 # 기준 궤적: 정해진 명령 순서 → 50 Hz 관절각 (C++ 와 비교)
 W2 = WDR.WalkDrive(WDR.calibrated(dict(WDR.WD, h=0.16, rate=1.0)))

@@ -1,5 +1,5 @@
 // walk 이식 확인: walk_ref.json 과 같은 명령 순서 → 관절각·속도·IR 위상 (stdout)
-#include "../mission_esp32/qc_walk.h"
+#include "../../../firmware/servo_zero_assembly/qc_walk.h"
 namespace qc { Lines out; }
 int main() {
   qc::Walk W; float q[8];
