@@ -1,0 +1,251 @@
+<title>QUAD 메가 배선</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* 레이아웃: 한 줄 단 — 위에 연결도, 아래에 전원·핀 표·주의. 핀 번호는 고정폭 칩 */
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --fg: #23262d;
+    --muted: #646b78;
+    --line: #d9dde4;
+    --navy: #3d5888;
+    --orange: #c55a11;
+    --red: #c62828;
+    --chip: #e8ecf3;
+    --font: "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181e; --panel: #1d2129; --fg: #e6e8ec; --muted: #9aa2b1; --line: #343a46;
+      --navy: #8fa9d8; --orange: #e08a4c; --red: #ef6b6b; --chip: #283042; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15181e; --panel: #1d2129; --fg: #e6e8ec; --muted: #9aa2b1; --line: #343a46;
+    --navy: #8fa9d8; --orange: #e08a4c; --red: #ef6b6b; --chip: #283042; color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.65;
+  }
+  .wrap {
+    max-width: 1040px; margin: 0 auto;
+    padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 28px;
+  }
+  header { display: grid; gap: 6px; }
+  h1 { font-size: 1.7rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; color: var(--navy); text-wrap: balance; }
+  p { margin: 0; max-width: 68ch; }
+  .sub { color: var(--muted); }
+  section { min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+  .pin { font-family: var(--mono); font-weight: 500; background: var(--chip); border-radius: 5px; padding: 1px 6px; white-space: nowrap; font-size: 0.92em; }
+  .scroll { overflow-x: auto; }
+  svg.diagram { display: block; width: 100%; min-width: 760px; height: auto; }
+  svg text { font-family: var(--font); fill: var(--fg); }
+  svg .t-muted { fill: var(--muted); }
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .board { fill: var(--navy); }
+  svg .board-t { fill: #ffffff; }
+  svg .w-i2c { stroke: var(--navy); }
+  svg .w-sig { stroke: var(--orange); }
+  svg .w-pwr { stroke: var(--red); }
+  svg .wire { fill: none; stroke-width: 2.2; }
+  svg .mono { font-family: var(--mono); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 0.88rem; }
+  tr:last-child td { border-bottom: 0; }
+  .power { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .power .card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .power .v { font-family: var(--mono); color: var(--orange); font-size: 1.05rem; }
+  ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 72ch; }
+  .warn { color: var(--red); font-weight: 500; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>QUAD 메가 2560 배선</h1>
+    <p class="sub">바퀴-다리 4족 로봇 · 펌웨어 <span class="pin">arduino/mission_mega</span> 의 핀 블록과 같은 배치입니다. 블루투스 모듈(HC-05 / HC-06) 하나로 앱과 명령·상태·가스 경보를 주고받습니다.</p>
+  </header>
+
+  <section class="card">
+    <h2>연결도</h2>
+    <div class="scroll">
+      <svg class="diagram" viewBox="0 0 1000 600" role="img" aria-label="아두이노 메가 2560 을 가운데 두고 서보 드라이버, IMU, 블루투스, 정강이 리밋 스위치, 가스 센서, 모터 드라이버, 초음파 센서를 연결한 그림">
+        <!-- 메가 -->
+        <rect class="board" x="380" y="120" width="240" height="360" rx="14"/>
+        <text class="board-t" x="500" y="152" text-anchor="middle" font-size="18" font-weight="700">Arduino Mega 2560</text>
+        <text class="board-t mono" x="392" y="196">20 SDA</text>
+        <text class="board-t mono" x="392" y="214">21 SCL</text>
+        <text class="board-t mono" x="392" y="318">16 TX2</text>
+        <text class="board-t mono" x="392" y="336">17 RX2</text>
+        <text class="board-t mono" x="392" y="404">A0 A1</text>
+        <text class="board-t mono" x="392" y="452">A2 A3</text>
+        <text class="board-t mono" x="608" y="196" text-anchor="end">5 · 22 · 23</text>
+        <text class="board-t mono" x="608" y="214" text-anchor="end">6 · 24 · 25</text>
+        <text class="board-t mono" x="608" y="362" text-anchor="end">TRIG 30 32 34 36 38</text>
+        <text class="board-t mono" x="608" y="380" text-anchor="end">ECHO A8 – A12</text>
+        <text class="board-t" x="500" y="466" text-anchor="middle" font-size="12">USB = 업로드 · 디버그 (블루투스는 Serial2)</text>
+
+        <!-- 왼쪽: I2C -->
+        <rect class="box" x="150" y="60" width="170" height="70" rx="10"/>
+        <text x="235" y="88" text-anchor="middle" font-weight="700">PCA9685</text>
+        <text class="t-muted" x="235" y="110" text-anchor="middle" font-size="12">서보 드라이버 · 0x40</text>
+        <rect class="box" x="150" y="160" width="170" height="60" rx="10"/>
+        <text x="235" y="186" text-anchor="middle" font-weight="700">MPU6050</text>
+        <text class="t-muted" x="235" y="206" text-anchor="middle" font-size="12">IMU · 0x68</text>
+        <path class="wire w-i2c" d="M380 200 H350 V95 H320"/>
+        <path class="wire w-i2c" d="M350 190 H320"/>
+        <circle cx="350" cy="190" r="4" fill="var(--navy)"/>
+        <!-- 서보 -->
+        <rect class="box" x="10" y="40" width="110" height="110" rx="10"/>
+        <text x="65" y="70" text-anchor="middle" font-weight="700">MG996R</text>
+        <text x="65" y="92" text-anchor="middle">× 8</text>
+        <text class="t-muted" x="65" y="116" text-anchor="middle" font-size="12">채널 0 – 7</text>
+        <path class="wire w-sig" d="M150 85 H120"/>
+        <path class="wire w-pwr" d="M235 60 V30 H65 V40"/>
+        <text x="150" y="24" text-anchor="middle" font-size="12" fill="var(--red)">서보 전원 5–6 V → PCA9685 V+</text>
+
+        <!-- 왼쪽: 블루투스 -->
+        <rect class="box" x="150" y="290" width="170" height="70" rx="10"/>
+        <text x="235" y="318" text-anchor="middle" font-weight="700">HC-05 / HC-06</text>
+        <text class="t-muted" x="235" y="340" text-anchor="middle" font-size="12">TXD → 17 · RXD ← 16 (분압)</text>
+        <path class="wire w-sig" d="M380 314 H320"/>
+        <path class="wire w-sig" d="M380 332 H320"/>
+
+        <!-- 왼쪽 아래: 아날로그 -->
+        <rect class="box" x="150" y="380" width="170" height="50" rx="10"/>
+        <text x="235" y="402" text-anchor="middle" font-weight="700">리밋 스위치 × 2</text>
+        <text class="t-muted" x="235" y="420" text-anchor="middle" font-size="12">앞 정강이 · COM → A0 A1, NO → GND</text>
+        <rect class="box" x="150" y="440" width="170" height="50" rx="10"/>
+        <text x="235" y="462" text-anchor="middle" font-weight="700">MQ2 × 2</text>
+        <text class="t-muted" x="235" y="480" text-anchor="middle" font-size="12">AO → A2 · A3</text>
+        <path class="wire w-sig" d="M380 400 H320"/>
+        <path class="wire w-sig" d="M380 448 H350 V465 H320"/>
+
+        <!-- 오른쪽: 모터 -->
+        <rect class="box" x="680" y="150" width="170" height="80" rx="10"/>
+        <text x="765" y="178" text-anchor="middle" font-weight="700">L298N</text>
+        <text class="t-muted" x="765" y="198" text-anchor="middle" font-size="12">ENA·ENB 점퍼 빼기</text>
+        <text class="t-muted" x="765" y="216" text-anchor="middle" font-size="12">12V 단자 ← 배터리</text>
+        <path class="wire w-sig" d="M620 192 H680"/>
+        <path class="wire w-sig" d="M620 210 H680"/>
+        <rect class="box" x="880" y="120" width="110" height="60" rx="10"/>
+        <text x="935" y="146" text-anchor="middle" font-weight="700">왼 바퀴</text>
+        <text class="t-muted" x="935" y="166" text-anchor="middle" font-size="12">FL + BL · OUT1/2</text>
+        <rect class="box" x="880" y="200" width="110" height="60" rx="10"/>
+        <text x="935" y="226" text-anchor="middle" font-weight="700">오른 바퀴</text>
+        <text class="t-muted" x="935" y="246" text-anchor="middle" font-size="12">FR + BR · OUT3/4</text>
+        <path class="wire w-pwr" d="M850 175 H865 V150 H880"/>
+        <path class="wire w-pwr" d="M850 205 H865 V230 H880"/>
+
+        <!-- 오른쪽: 초음파 -->
+        <rect class="box" x="680" y="320" width="300" height="100" rx="10"/>
+        <text x="830" y="348" text-anchor="middle" font-weight="700">HC-SR04 × 5</text>
+        <text class="t-muted mono" x="830" y="372" text-anchor="middle">F 30/A8 · FL 32/A9 · FR 34/A10</text>
+        <text class="t-muted mono" x="830" y="394" text-anchor="middle">L 36/A11 · R 38/A12</text>
+        <path class="wire w-sig" d="M620 358 H680"/>
+        <path class="wire w-sig" d="M620 376 H680"/>
+
+        <!-- 아래: 전원 -->
+        <rect class="box" x="380" y="520" width="240" height="60" rx="10"/>
+        <text x="500" y="546" text-anchor="middle" font-weight="700">GND 전부 하나로</text>
+        <text class="t-muted" x="500" y="566" text-anchor="middle" font-size="12">배터리 · 서보 전원 · 메가 · 센서</text>
+        <path class="wire w-pwr" d="M500 480 V520" stroke-dasharray="5 4"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background: var(--navy)"></i>I2C (SDA 20 · SCL 21)</span>
+      <span><i style="background: var(--orange)"></i>신호</span>
+      <span><i style="background: var(--red)"></i>전원</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>전원 세 갈래</h2>
+    <div class="power">
+      <div class="card">
+        <h3>서보</h3>
+        <div class="v">5–6 V · 5 A 이상</div>
+        <p class="sub">PCA9685 V+ 단자로. MG996R 하나가 멈춰 버틸 때 2 A 넘게 먹습니다. 메가 5V 핀에 연결하면 안 됩니다.</p>
+      </div>
+      <div class="card">
+        <h3>바퀴 모터</h3>
+        <div class="v">배터리 7–12 V</div>
+        <p class="sub">L298N 12V 단자로. L298N 안에서 2 V 가까이 떨어집니다.</p>
+      </div>
+      <div class="card">
+        <h3>메가 · 센서</h3>
+        <div class="v">VIN 7–12 V 또는 USB</div>
+        <p class="sub">MQ2 히터가 개당 약 150 mA 라 센서 5 V 는 따로 5 V 레귤레이터(1 A 이상)에서 받는 편이 안전합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>핀 표</h2>
+      <table>
+        <thead><tr><th>장치</th><th>장치 핀</th><th>메가</th></tr></thead>
+        <tbody>
+          <tr><td>PCA9685</td><td>SDA · SCL · VCC · GND</td><td><span class="pin">20</span> <span class="pin">21</span> <span class="pin">5V</span> <span class="pin">GND</span></td></tr>
+          <tr><td>MPU6050</td><td>SDA · SCL · VCC · GND</td><td><span class="pin">20</span> <span class="pin">21</span> <span class="pin">5V</span> <span class="pin">GND</span></td></tr>
+          <tr><td>L298N 왼쪽</td><td>ENA · IN1 · IN2</td><td><span class="pin">5</span> <span class="pin">22</span> <span class="pin">23</span></td></tr>
+          <tr><td>L298N 오른쪽</td><td>ENB · IN3 · IN4</td><td><span class="pin">6</span> <span class="pin">24</span> <span class="pin">25</span></td></tr>
+          <tr><td>초음파 F (앞)</td><td>TRIG · ECHO</td><td><span class="pin">30</span> <span class="pin">A8</span></td></tr>
+          <tr><td>초음파 FL (앞왼 45°)</td><td>TRIG · ECHO</td><td><span class="pin">32</span> <span class="pin">A9</span></td></tr>
+          <tr><td>초음파 FR (앞오른 45°)</td><td>TRIG · ECHO</td><td><span class="pin">34</span> <span class="pin">A10</span></td></tr>
+          <tr><td>초음파 L (왼쪽)</td><td>TRIG · ECHO</td><td><span class="pin">36</span> <span class="pin">A11</span></td></tr>
+          <tr><td>초음파 R (오른쪽)</td><td>TRIG · ECHO</td><td><span class="pin">38</span> <span class="pin">A12</span></td></tr>
+          <tr><td>리밋 스위치 왼 · 오른 (앞 정강이)</td><td>COM · NO</td><td><span class="pin">A0</span> <span class="pin">A1</span> · <span class="pin">GND</span></td></tr>
+          <tr><td>MQ2 × 2</td><td>AO</td><td><span class="pin">A2</span> <span class="pin">A3</span></td></tr>
+          <tr><td>HC-05 / HC-06</td><td>TXD · RXD · VCC · GND</td><td><span class="pin">17</span> <span class="pin">16</span>(분압) <span class="pin">5V</span> <span class="pin">GND</span></td></tr>
+          <tr><td>HC-05 STATE (선택)</td><td>STATE</td><td>아무 디지털 핀, 펌웨어 <span class="pin">BT_STATE_PIN</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>서보 채널 (PCA9685)</h2>
+      <table>
+        <thead><tr><th>채널</th><th>관절</th><th>URDF 이름</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pin">0</span></td><td>앞왼 고관절 fhl</td><td>front_hip_left</td></tr>
+          <tr><td><span class="pin">1</span></td><td>앞왼 무릎 fkl</td><td>front_knee_left</td></tr>
+          <tr><td><span class="pin">2</span></td><td>앞오른 고관절 fhr</td><td>front_hip_right</td></tr>
+          <tr><td><span class="pin">3</span></td><td>앞오른 무릎 fkr</td><td>front_knee_right</td></tr>
+          <tr><td><span class="pin">4</span></td><td>뒤왼 고관절 thl</td><td>tail_hip_left</td></tr>
+          <tr><td><span class="pin">5</span></td><td>뒤왼 무릎 tkl</td><td>tail_knee_left</td></tr>
+          <tr><td><span class="pin">6</span></td><td>뒤오른 고관절 thr</td><td>tail_hip_right</td></tr>
+          <tr><td><span class="pin">7</span></td><td>뒤오른 무릎 tkr</td><td>tail_knee_right</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin-top: 10px">조립 도구(서보 하나씩 D9)에서 맞춘 방향·보정은 도구의 <span class="pin">p</span> 출력을 펌웨어 보정 블록에 붙여 넣습니다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>꽂기 전에</h2>
+    <ul>
+      <li><span class="warn">GND 는 전부 이어야 합니다.</span> 배터리, 서보 전원, 메가, 센서 전원의 GND 가 따로 놀면 I2C 와 초음파 값이 튑니다.</li>
+      <li>L298N 의 ENA · ENB 점퍼를 빼야 메가 <span class="pin">5</span> <span class="pin">6</span> 번 PWM 으로 속도가 바뀝니다.</li>
+      <li>HC-05 / HC-06 의 RXD 는 3.3 V 입니다. 메가 <span class="pin">16</span> 번 출력은 1 kΩ / 2 kΩ 로 나눠서 넣습니다. TXD → <span class="pin">17</span> 은 그대로 됩니다.</li>
+      <li>블루투스 기본 속도는 9600 bps 입니다. AT 명령으로 115200 으로 올렸으면 펌웨어 <span class="pin">BT_BAUD</span> 도 같이 바꿉니다.</li>
+      <li>블루투스가 Serial2 라서 업로드할 때 모듈을 뺄 필요가 없습니다 (우노 때와 다름).</li>
+      <li>메가는 5 V 보드라 초음파 ECHO, MQ2 출력을 분압 없이 바로 꽂습니다.</li>
+      <li>정강이 리밋 스위치 (설계 export 19): 철 레버 끝이 주행 자세(고관절→바퀴축 92 mm)에서 바닥 위 54 mm, 바퀴 앞끝보다 1.3 mm 앞입니다. 110 mm 자세는 51 mm · 3.6 mm 앞, 걷기 160 mm 는 38 mm · 8.6 mm 앞입니다. 레버가 끝에서 약 13 mm 아래까지라 <span class="warn">주행 자세에서는 45 mm 이상 턱에만 닿습니다</span> (시뮬레이션: 40 mm 는 레버에 안 닿고 바퀴가 먼저 막힘). 40 mm 턱도 잡으려면 스위치를 5 mm 쯤 내리는 것이 좋습니다.</li>
+      <li>스위치는 COM 을 <span class="pin">A0</span> · <span class="pin">A1</span>, NO 를 GND 에 잇습니다. 펌웨어가 내부 풀업으로 읽어 눌리면 LOW 이고, 같은 값이 두 번 (40 ms) 이어져야 바뀐 것으로 봅니다.</li>
+      <li>바퀴가 거꾸로 돌면 선을 바꾸지 말고 펌웨어 <span class="pin">MOTOR_SIGN</span> 을, IMU 가 돌아가 붙었으면 <span class="pin">IMU_TO_BODY</span> 한 줄을 고칩니다.</li>
+    </ul>
+  </section>
+</div>

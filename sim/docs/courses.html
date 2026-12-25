@@ -1,0 +1,479 @@
+<title>코스 주행 시험</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 한 줄 기둥(최대 1000px) — 질문 하나에 섹션 하나, 그림 옆에 설명. 시험 기록지처럼 차분하게. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #121820; --ink-2: #455060; --muted: #687384; --rule: #dbe0e7;
+  --wall: #384352; --path: #2a78d6; --obst: #d6402c; --gas: #b87900; --ok: #17845a; --bad: #c2341f;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --old: #8a93a1;
+  --band: rgba(42, 120, 214, 0.10); --code: #eaeef3; --mark: #121820; --mark-ink: #ffffff;
+  --f-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151a; --surface: #191e25; --ink: #e9edf2; --ink-2: #b7c0cc; --muted: #8e98a6; --rule: #2b323c;
+  --wall: #a3afbf; --path: #4a93ea; --obst: #e66767; --gas: #e0a028; --ok: #3fb27f; --bad: #ef7a66;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --old: #7d8796;
+  --band: rgba(57, 135, 229, 0.16); --code: #212831; --mark: #e9edf2; --mark-ink: #11151a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11151a; --surface: #191e25; --ink: #e9edf2; --ink-2: #b7c0cc; --muted: #8e98a6; --rule: #2b323c;
+  --wall: #a3afbf; --path: #4a93ea; --obst: #e66767; --gas: #e0a028; --ok: #3fb27f; --bad: #ef7a66;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --old: #7d8796;
+  --band: rgba(57, 135, 229, 0.16); --code: #212831; --mark: #e9edf2; --mark-ink: #11151a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 15px; line-height: 1.7; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 36px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.kicker { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 14px; }
+.lede { color: var(--ink-2); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 4px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); }
+.facts div { display: grid; gap: 0; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.facts dd small { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+section { display: grid; gap: 20px; }
+.sec-head { display: grid; gap: 6px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; }
+ul.rules, ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; min-width: 0; }
+ul.rules li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; }
+ul.rules b { font-weight: 700; }
+ol.steps li { display: grid; grid-template-columns: 26px 3.6em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--mark); color: var(--mark-ink);
+  font-family: var(--f-mono); font-size: 12px; font-weight: 500; transform: translateY(-1px); }
+.t { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.formula { font-family: var(--f-mono); font-size: 14px; background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: nowrap; }
+.formula + p { font-size: 13.5px; color: var(--ink-2); }
+.note { font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--rule); padding-left: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--old) 0 5px, transparent 5px 8px) !important; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.axis text, .lab { font-family: var(--f-sans); font-size: 12px; fill: var(--muted); }
+.lab.s { font-weight: 500; fill: var(--ink-2); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px;
+  font-size: 12.5px; line-height: 1.5; box-shadow: 0 4px 16px rgba(0,0,0,0.12); white-space: nowrap; color: var(--ink); }
+.tip b { font-family: var(--f-mono); font-weight: 500; }
+.tip .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); }
+td.n { text-align: right; white-space: nowrap; }
+.okc { color: var(--ok); font-weight: 700; }
+.badc { color: var(--bad); font-weight: 700; }
+.group { display: grid; gap: 12px; }
+.group h3 { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card svg { width: 100%; height: 168px; display: block; }
+.card .name { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card .name b { font-size: 14px; }
+.card .id { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+.card .what { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.card .res { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cmd { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.cmd code { flex: 1; min-width: 0; font-family: var(--f-mono); font-size: 11.5px; background: var(--code); border-radius: 6px; padding: 5px 7px;
+  overflow-x: auto; white-space: nowrap; display: block; }
+button.copy { font: inherit; font-size: 12px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+button.copy:hover { border-color: var(--muted); color: var(--ink); }
+button.copy:focus-visible { outline: 2px solid var(--path); outline-offset: 2px; }
+pre.block { margin: 0; font-family: var(--f-mono); font-size: 13px; background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.7; }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; max-width: 72ch; }
+.err { color: var(--bad); }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } .card:hover { border-color: var(--muted); } }
+</style>
+
+<main class="wrap">
+  <header>
+    <span class="kicker">arduino_quad · robot_dynamic2 · MuJoCo · 2026-11-25</span>
+    <h1>코스 주행 시험</h1>
+    <p class="lede">같은 주행 제어기를 복도·문·모서리·장애물·미로 25 개 코스에서 센서 잡음 시드 3 개씩 돌렸습니다. 바퀴 주행 기준이고, 위에서 본 경로와 숫자는 모두 이번 시뮬레이션 결과입니다.</p>
+    <dl class="facts" id="facts">
+      <div><dt>일반 코스 18 개 × 3</dt><dd>54 / 54 <small>완주</small></dd></div>
+      <div><dt>미로 7 개 × 3 (미로 모드)</dt><dd>21 / 21 <small>출구, 접촉 0</small></dd></div>
+      <div><dt>시험장 가스 문 번호</dt><dd>10 / 10 <small>이전 5 / 10</small></dd></div>
+      <div><dt>벽에 붙어 출발, 1.5 m 뒤 오차</dt><dd>1.2 cm <small>이전 3.4 cm</small></dd></div>
+    </dl>
+  </header>
+
+  <section id="wall">
+    <div class="sec-head">
+      <span class="kicker">질문 1</span>
+      <h2>벽과의 거리는 이렇게 맞춥니다</h2>
+    </div>
+    <div class="two">
+      <figure class="panel">
+        <svg viewBox="0 0 320 260" role="img" aria-label="위에서 본 로봇과 오른쪽 벽. 오른쪽 초음파 거리 R 을 목표 19 cm 에 맞춘다.">
+          <rect x="268" y="10" width="14" height="240" fill="var(--wall)"></rect>
+          <line x1="192" y1="14" x2="192" y2="246" stroke="var(--path)" stroke-width="1.5" stroke-dasharray="5 5"></line>
+          <text x="186" y="252" text-anchor="end" class="lab">목표 R = 19 cm</text>
+          <g transform="translate(112 132) rotate(-9)">
+            <rect x="-40" y="-62" width="80" height="124" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"></rect>
+            <rect x="-48" y="-50" width="8" height="30" rx="2" fill="var(--ink-2)"></rect>
+            <rect x="40" y="-50" width="8" height="30" rx="2" fill="var(--ink-2)"></rect>
+            <rect x="-48" y="20" width="8" height="30" rx="2" fill="var(--ink-2)"></rect>
+            <rect x="40" y="20" width="8" height="30" rx="2" fill="var(--ink-2)"></rect>
+            <line x1="0" y1="10" x2="0" y2="-96" stroke="var(--ink)" stroke-width="2"></line>
+            <path d="M -6 -88 L 0 -100 L 6 -88 Z" fill="var(--ink)"></path>
+            <circle cx="40" cy="-6" r="5" fill="var(--s2)"></circle>
+          </g>
+          <line x1="0" y1="0" x2="0" y2="-104" transform="translate(112 132)" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"></line>
+          <path d="M 112 52 A 80 80 0 0 0 99.5 53" fill="none" stroke="var(--muted)" stroke-width="1.5"></path>
+          <text x="118" y="24" class="lab">목표 방향</text>
+          <text x="40" y="30" class="lab s">지금 방향</text>
+          <line x1="152" y1="125" x2="266" y2="125" stroke="var(--s2)" stroke-width="2"></line>
+          <path d="M 258 120 L 268 125 L 258 130 Z" fill="var(--s2)"></path>
+          <text x="210" y="116" text-anchor="middle" class="lab s">R</text>
+          <text x="284" y="250" text-anchor="end" class="lab" transform="rotate(-90 290 130) translate(0 0)"></text>
+          <text x="112" y="214" text-anchor="middle" class="lab">위에서 본 로봇 (앞 = 위쪽)</text>
+        </svg>
+      </figure>
+      <ul class="rules">
+        <li><b>거리</b><span>오른쪽 초음파 R 이 19 cm 보다 멀면 오른쪽으로, 가까우면 왼쪽으로 틉니다. 1 cm 어긋날 때마다 목표 방향을 1.7° 기울인 것과 같습니다.</span></li>
+        <li><b>방향</b><span>IMU 로 잰 방향이 목표 방향에서 벗어난 만큼 되돌립니다. 두 값을 더해 왼쪽·오른쪽 바퀴 PWM 에 반대로 나눠 줍니다.</span></li>
+        <li><b>기준 방향</b><span>0.3 m 갈 때마다 R 이 변한 기울기로 벽 방향을 잽니다. 목표 방향과 6° 넘게 다르면 그 차이의 60 % 만큼 목표를 돌립니다. 비스듬히 출발하거나 벽이 비스듬해도 거리가 남지 않는 이유입니다.</span></li>
+        <li><b>좁은 길</b><span>왼쪽 초음파도 19 cm 보다 가까우면 19 cm 대신 두 벽의 가운데를 목표로 삼습니다.</span></li>
+        <li><b>문 홈</b><span>R 이 8 cm 넘게 갑자기 늘면 벽 → 홈, 다시 줄면 홈 → 벽입니다. 절대 거리가 아니라 '뛴 크기'로 봐서 옆으로 몇 cm 밀려 있어도 문을 놓치지 않습니다.</span></li>
+      </ul>
+    </div>
+    <div class="formula">바퀴 차이 = 0.5 × [ 4 × (목표 방향 − 지금 방향) + 12 × (0.19 − R) ] &nbsp;&nbsp;→&nbsp;&nbsp; 왼쪽 = v − 차이, 오른쪽 = v + 차이 &nbsp;(rad, m, ±0.35 에서 자름)</div>
+    <p>v 는 직진 PWM 0.65 (앞에 뭔가 있으면 0.45). 오차가 4 cm 안이면 남은 차이를 목표 방향에 천천히 쌓아 둡니다 (초당 0.3 rad/m).</p>
+
+    <figure class="chart panel" id="chartWall">
+      <div class="legend" id="legWall"></div>
+      <svg id="svgWall" viewBox="0 0 720 300" role="img" aria-label="출발 조건 4 가지에서 지나온 거리에 따른 오른쪽 거리 R"></svg>
+      <div class="tip" id="tipWall" hidden></div>
+      <figcaption>출발 조건 4 가지 (잡음 시드 0). 파란 띠는 목표 ±2 cm. 1.5 m 뒤 평균·최대 오차는 표에 있습니다.</figcaption>
+    </figure>
+    <div class="two">
+      <figure class="chart panel" id="chartOld">
+        <div class="legend"><span><i class="dash" style="background:var(--old)"></i>이전 이득</span><span><i style="background:var(--s1)"></i>지금</span></div>
+        <svg id="svgOld" viewBox="0 0 720 260" role="img" aria-label="벽에 8 cm 붙어 출발했을 때 이전 이득과 지금 비교"></svg>
+        <div class="tip" id="tipOld" hidden></div>
+        <figcaption>벽에 8 cm 붙어 출발. 이전에는 4 m 주기로 ±5 cm 출렁였습니다.</figcaption>
+      </figure>
+      <div class="scroll">
+        <table id="tblWall">
+          <thead><tr><th>출발</th><th class="n">1.5 m 뒤 평균</th><th class="n">최대</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" style="margin-top:14px">이번에 고친 것: 방향 루프가 느려서 (바퀴 차이 이득 0.30) 목표를 지난 뒤에도 7° 늦게 돌았고, 다가오는 동안 쌓인 기준 방향(초당 1.0) 때문에 반대편으로 넘어갔습니다. 벽 따라갈 때 이득 0.50, 쌓는 속도 0.3 으로 바꿨습니다. 기준 방향 맞추기는 '나란히 달리며 거리만 어긋난' 경우를 못 잡는 버그가 있어 고쳤습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pop">
+    <div class="sec-head">
+      <span class="kicker">질문 2</span>
+      <h2>갑자기 생긴 장애물도 피합니다</h2>
+      <p>로봇이 y 1.0 m 를 지나는 순간 앞 초음파 30 cm 앞에 20 cm 상자를 만들었습니다 (<code>pop30</code>). 로봇은 미리 알지 못하고, 초음파로만 봅니다.</p>
+    </div>
+    <div class="two">
+      <figure class="panel">
+        <svg id="svgPop" viewBox="0 0 300 420" role="img" aria-label="pop30 코스에서 상자를 피해 간 경로와 단계 번호" style="width:100%;height:auto;display:block"></svg>
+        <figcaption>위에서 본 경로 (잡음 시드 0). 빨간 상자가 갑자기 생긴 상자, 오른쪽 굵은 선이 따라가는 벽.</figcaption>
+      </figure>
+      <div style="display:grid;gap:16px;min-width:0">
+        <ol class="steps" id="popSteps"></ol>
+        <p class="note">앞 초음파 최솟값 <b id="popFmin"></b>. 같은 판단으로 앞 20·30·45 cm 에 생긴 상자, 옆에서 0.6 m/s 로 미끄러져 들어온 상자, 벽에 붙은 상자를 모두 피했습니다 (아래 표).</p>
+      </div>
+    </div>
+    <div class="scroll">
+      <table id="tblObs">
+        <thead><tr><th>코스</th><th>상황</th><th class="n">완주</th><th class="n">걸린 시간</th><th class="n">벽·상자 접촉</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">시험하지 않은 것: 20 cm 보다 가까이 생기는 상자, 로봇을 향해 움직이는 물체, 지나가고 사라지는 물체 (지금은 기다리지 않고 늘 돌아감). 처음 만든 '옆에서 들어옴' 은 0.6 m 앞에서 0.4 m/s 로 출발시켜 상자가 로봇 옆구리를 들이받았습니다. 피할 수 없는 상황이라 1.0 m 앞·0.6 m/s 로 바꿨습니다.</p>
+  </section>
+
+  <section id="courses">
+    <div class="sec-head">
+      <span class="kicker">질문 3</span>
+      <h2>코스별 결과</h2>
+      <p>카드마다 잡음 시드 0 의 경로, 3 시드 결과, 무조코 창으로 보는 명령이 있습니다. 명령은 <code>~/arduino_quad</code> 에서 실행합니다.</p>
+    </div>
+    <div id="groups" style="display:grid;gap:28px"><p class="note" id="loading">결과를 불러오는 중…</p></div>
+  </section>
+
+  <section id="maze">
+    <div class="sec-head">
+      <span class="kicker">미로</span>
+      <h2>미로는 미로 모드로 돌립니다</h2>
+    </div>
+    <div class="two">
+      <div style="display:grid;gap:12px">
+        <p>벽 따라가기 제어기를 미로에 그대로 넣으면 21 번 중 11 번만 출구까지 갔고 벽에 자주 닿았습니다. 앞왼 초음파는 45° 로 평평한 벽을 보면 메아리가 돌아오지 않아서, '앞이 막히고 왼쪽이 트인 꺾임' 과 '복도 가운데 상자' 를 그 자리에서 구별하지 못합니다.</p>
+        <p>그래서 미로는 0.5 m 칸 가운데마다 멈춰 왼쪽·앞·오른쪽을 재고 오른쪽 &gt; 앞 &gt; 왼쪽 &gt; 뒤 순으로 고르는 미로 모드 (<code>maze_nav.py</code>) 로 돌립니다. 7 개 미로 × 3 시드 모두 출구 가스까지 갔고 벽 접촉은 0, 53–92 s 걸렸습니다.</p>
+        <p class="note">앱에서 코스 시작 버튼을 누를 때 '일반 / 미로' 를 고르게 하는 것을 권합니다. 미로인지 스스로 알아내는 기능은 만들지 않았습니다.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>제어기</th><th class="n">출구 도착</th><th class="n">벽 접촉</th></tr></thead>
+          <tbody>
+            <tr><td>벽 따라가기 (일반 모드)</td><td class="n badc">11 / 21</td><td class="n">많음 (최대 25 구간)</td></tr>
+            <tr><td>칸 단위 오른손 법칙 (미로 모드)</td><td class="n okc">21 / 21</td><td class="n">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="changes">
+    <div class="sec-head">
+      <span class="kicker">바뀐 것</span>
+      <h2>제어기에서 바꾼 것</h2>
+    </div>
+    <ul class="plain">
+      <li>앞이 막히면 멈춰서 0.3 s 동안 5 번 재고 판단: 오른쪽이 열렸으면 오른쪽, 앞왼도 막혔으면 왼쪽(안쪽 모서리), 아니면 상자 회피.</li>
+      <li>회피하려고 왼쪽으로 돈 뒤 옆면이 45 cm 넘게 이어지면 상자가 아니라 벽으로 보고 그 벽을 따라감. 회피하는 길도 막히면 처음부터 다시 판단.</li>
+      <li>회피 전 후진을 앞 22 cm → 14 cm 로: 왼쪽으로 돌자마자 오른쪽이 목표 19 cm 가 되도록 (R = F + 11.7 − 6 cm).</li>
+      <li>턱 판정은 양쪽 정강이 IR 이 다 보고 앞 초음파가 높은 물체를 보지 않을 때만. 회전 직후 이미 켜진 IR 은 2 cm 앞 벽으로 봄.</li>
+      <li>앞 초음파가 2 cm 아래로 들어가 메아리를 놓치면, 방향·위치가 그대로인 동안 마지막 값을 유지.</li>
+      <li>벽 따라가기 이득 (위 질문 1), 좁은 길 가운데 맞추기.</li>
+      <li>시험장 가스 문 번호: 회피 동작 중에는 오른쪽 초음파가 벽을 보지 않으므로 동작을 마친 뒤 경보. 회피 뒤 문 홈 판정은 '피하기 전 벽 거리 + 옆으로 간 거리 − 돌아온 거리' 와 비교하고 5 번 잰 중앙값으로.</li>
+      <li>'벽 끝 두 번 = 코스 끝' (시험장 전용) 을 없앰. 끝은 가스 경보나 앱 정지로만.</li>
+      <li>걷기 모드 (<code>--walk</code>) 는 코스 시험을 하지 않았으므로 예전 시험장 동작 그대로 둠. 시험장·턱 시나리오 5 회 결과가 이전과 숫자까지 같음.</li>
+    </ul>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>시험장 회귀 (바퀴, 잡음 시드 0–4)</th><th class="n">이전</th><th class="n">지금</th></tr></thead>
+        <tbody>
+          <tr><td>시험장: 가스를 문 5 에서 보고</td><td class="n">2 / 5 <span class="t">(1 번은 가스 전에 끝)</span></td><td class="n okc">5 / 5</td></tr>
+          <tr><td>턱 시나리오 (50 mm 판 넘기): 가스를 문 5 에서 보고</td><td class="n">3 / 5</td><td class="n okc">5 / 5</td></tr>
+          <tr><td>벽·상자 접촉</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="sec-head">
+      <span class="kicker">직접 보기</span>
+      <h2>무조코 창에서 돌려 보기</h2>
+    </div>
+<pre class="block">cd ~/arduino_quad
+QUAD_ROBOT=robot_dynamic2 python3 mission.py --view --course pop30          # 갑자기 생긴 상자
+QUAD_ROBOT=robot_dynamic2 python3 mission.py --view --course corr_close     # 벽에 붙어 출발
+QUAD_ROBOT=robot_dynamic2 python3 mission.py --view --course maze7          # 미로 → 미로 모드로 넘어감
+QUAD_ROBOT=robot_dynamic2 python3 mission.py --view --course slide --seed 2 --rt 2   # 잡음 시드 2, 2 배속
+QUAD_ROBOT=robot_dynamic2 python3 courses.py                    # 25 코스 표 + out_robot_dynamic2/courses/*.png
+QUAD_ROBOT=robot_dynamic2 python3 courses.py pop30@1 maze3      # 고른 코스만 (이름@시드)</pre>
+    <p class="note">코스는 <code>courses.py</code> 의 <code>courses()</code> 에 있습니다. 벽 geom 이름은 <code>wall_*</code>, 장애물은 <code>box_*</code>, 갑자기 생기는 상자는 mocap 입니다. 새 코스는 같은 꼴로 한 줄씩 더하면 됩니다.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const SERIES = [
+    { key: "corr_close", label: "벽에 8 cm 붙어", c: "--s1" },
+    { key: "corr_far", label: "벽에서 10 cm 떨어져", c: "--s2" },
+    { key: "corr_yaw", label: "왼쪽으로 15° 비스듬히", c: "--s3" },
+    { key: "corr_yaw_r", label: "벽 쪽으로 15° 비스듬히", c: "--s4" },
+  ];
+
+  function lineChart(svg, tip, series, opt) {
+    const W = 720, H = opt.h, L = 52, R = 16, T = 14, B = 34;
+    const xs = (v) => L + (v - opt.x0) / (opt.x1 - opt.x0) * (W - L - R);
+    const ys = (v) => T + (opt.y1 - v) / (opt.y1 - opt.y0) * (H - T - B);
+    const g = el("g", { class: "axis" }, svg);
+    el("rect", { x: L, y: ys(21), width: W - L - R, height: ys(17) - ys(21), fill: "var(--band)" }, g);
+    for (let v = opt.y0; v <= opt.y1; v += 5) {
+      el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: "var(--rule)", "stroke-width": 1 }, g);
+      const t = el("text", { x: L - 8, y: ys(v) + 4, "text-anchor": "end" }, g); t.textContent = v;
+    }
+    el("line", { x1: L, x2: W - R, y1: ys(19), y2: ys(19), stroke: "var(--path)", "stroke-width": 1.2, "stroke-dasharray": "5 4" }, g);
+    const tl = el("text", { x: W - R, y: ys(19) - 6, "text-anchor": "end" }, g); tl.textContent = "목표 19 cm";
+    for (let v = opt.x0; v <= opt.x1; v += 1) {
+      const t = el("text", { x: xs(v), y: H - 12, "text-anchor": "middle" }, g); t.textContent = v + (v === opt.x1 ? " m" : "");
+    }
+    const yl = el("text", { x: 14, y: T + 4, "text-anchor": "start" }, g); yl.textContent = "R cm";
+    series.forEach((s) => {
+      let d = "", pen = false;
+      s.pts.forEach(([x, y]) => {
+        if (y == null || x < opt.x0 || x > opt.x1) { pen = false; return; }
+        d += (pen ? "L" : "M") + xs(x).toFixed(1) + " " + ys(Math.max(opt.y0, Math.min(opt.y1, y))).toFixed(1) + " "; pen = true;
+      });
+      el("path", { d, fill: "none", stroke: `var(${s.c})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", ...(s.dash ? { "stroke-dasharray": "6 5" } : {}) }, svg);
+      if (s.labelAt) {
+        const [lx, ly, anchor, dy] = s.labelAt;
+        const t = el("text", { x: xs(lx), y: ys(ly) + dy, "text-anchor": anchor, class: "lab s" }, svg); t.textContent = s.label;
+      }
+    });
+    const cross = el("line", { x1: 0, x2: 0, y1: T, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
+    const move = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width * W;
+      const xv = opt.x0 + (px - L) / (W - L - R) * (opt.x1 - opt.x0);
+      if (xv < opt.x0 || xv > opt.x1) return leave();
+      cross.setAttribute("x1", xs(xv)); cross.setAttribute("x2", xs(xv)); cross.setAttribute("visibility", "visible");
+      let html = `<div class="t">${xv.toFixed(2)} m 지점</div>`;
+      series.forEach((s) => {
+        let best = null;
+        s.pts.forEach((p) => { if (p[1] != null && (best == null || Math.abs(p[0] - xv) < Math.abs(best[0] - xv))) best = p; });
+        html += `<div><span class="sw" style="background:var(${s.c})"></span>${s.label} <b>${best ? best[1].toFixed(1) : "–"} cm</b></div>`;
+      });
+      tip.innerHTML = html; tip.hidden = false;
+      const box = svg.parentElement.getBoundingClientRect();
+      let left = ev.clientX - box.left + 14; if (left + tip.offsetWidth > box.width - 8) left = ev.clientX - box.left - tip.offsetWidth - 14;
+      tip.style.left = Math.max(8, left) + "px"; tip.style.top = (ev.clientY - box.top - tip.offsetHeight / 2) + "px";
+    };
+    const leave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerleave", leave);
+  }
+
+  function labelPoint(pts, s0, s1) {
+    let best = null;
+    pts.forEach(([x, y]) => { if (y != null && x >= s0 && x <= s1 && (best == null || Math.abs(y - 19) > Math.abs(best[1] - 19))) best = [x, y]; });
+    return best;
+  }
+
+  function rectPoly(b) {
+    const [cx, cy, hx, hy, a] = b, c = Math.cos(a), s = Math.sin(a);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const x = sx * hx, y = sy * hy; return [cx + c * x - s * y, -(cy + s * x + c * y)]; });
+  }
+
+  function drawMap(svg, c, o) {
+    o = o || {};
+    let xs = [], ys = [];
+    c.boxes.forEach((b) => rectPoly(b).forEach(([x, y]) => { xs.push(x); ys.push(y); }));
+    c.path.forEach(([x, y]) => { xs.push(x); ys.push(-y); });
+    let x0 = Math.min(...xs) - 12, x1 = Math.max(...xs) + 12, y0 = Math.min(...ys) - 12, y1 = Math.max(...ys) + 12;
+    if (o.crop) [x0, x1, y0, y1] = [o.crop[0], o.crop[1], -o.crop[3], -o.crop[2]];
+    svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const clipId = "clip" + Math.random().toString(36).slice(2);
+    const cp = el("clipPath", { id: clipId }, el("defs", {}, svg)); el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, cp);
+    const g = el("g", { "clip-path": `url(#${clipId})` }, svg);
+    c.boxes.forEach((b) => {
+      const p = rectPoly(b).map((q) => q.join(",")).join(" ");
+      el("polygon", { points: p, fill: b[5] ? "var(--obst)" : "var(--wall)", stroke: b[5] ? "var(--obst)" : "var(--wall)", "stroke-width": o.wallW || 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, g);
+    });
+    (c.dyn || []).forEach(([x, y]) => el("rect", { x: x - 10, y: -y - 10, width: 20, height: 20, fill: "var(--obst)" }, g));
+    if (c.gas) {
+      el("circle", { cx: c.gas[0], cy: -c.gas[1], r: o.big ? 6 : 9, fill: "var(--gas)" }, g);
+    }
+    const d = c.path.map(([x, y], i) => (i ? "L" : "M") + x + " " + (-y)).join(" ");
+    el("path", { d, fill: "none", stroke: "var(--path)", "stroke-width": o.pathW || 1.8, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+    const s = c.path[0], e = c.path[c.path.length - 1];
+    el("circle", { cx: s[0], cy: -s[1], r: 3.2, fill: "var(--surface)", stroke: "var(--path)", "stroke-width": 1.6, "vector-effect": "non-scaling-stroke" }, g);
+    el("circle", { cx: e[0], cy: -e[1], r: 3.2, fill: "var(--path)" }, g);
+    return g;
+  }
+
+  function fmtT(a, b) { return a === b ? `${a.toFixed(1)} s` : `${a.toFixed(1)}–${b.toFixed(1)} s`; }
+
+  async function copyCmd(btn, code) {
+    try { await navigator.clipboard.writeText(code.textContent); btn.textContent = "복사됨"; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "선택됨"; }
+    setTimeout(() => (btn.textContent = "복사"), 1400);
+  }
+
+  function render(D) {
+    const byName = Object.fromEntries(D.courses.map((c) => [c.name, c]));
+    // 질문 1: 선 그래프
+    const leg = document.getElementById("legWall");
+    SERIES.forEach((s) => { const sp = document.createElement("span"); sp.innerHTML = `<i style="background:var(${s.c})"></i>${s.label}`; leg.appendChild(sp); });
+    const ws = SERIES.map((s) => {
+      const pts = D.wall[s.key];
+      const lp = labelPoint(pts, 0.2, 2.2);
+      const above = lp && lp[1] > 19;
+      return { ...s, pts, labelAt: lp ? [lp[0] + 0.05, lp[1], "start", above ? -8 : 16] : null };
+    });
+    lineChart(document.getElementById("svgWall"), document.getElementById("tipWall"), ws, { x0: 0, x1: 4, y0: 5, y1: 35, h: 300 });
+    lineChart(document.getElementById("svgOld"), document.getElementById("tipOld"), [
+      { key: "old", label: "이전 이득", c: "--old", dash: true, pts: D.wall.corr_close_old },
+      { key: "now", label: "지금", c: "--s1", pts: D.wall.corr_close },
+    ], { x0: 0, x1: 4, y0: 5, y1: 30, h: 260 });
+    const tb = document.querySelector("#tblWall tbody");
+    [...SERIES.map((s) => [s.label, D.wstat[s.key]]), ["벽에 8 cm 붙어 (이전 이득)", D.wstat.corr_close_old]].forEach(([l, v], i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${l}</td><td class="n">${v[0].toFixed(1)} cm</td><td class="n">${v[1].toFixed(1)} cm</td>`;
+      if (i === 4) tr.style.color = "var(--muted)";
+      tb.appendChild(tr);
+    });
+    // 질문 2: 상자 피하기 지도 + 단계
+    const pop = byName.pop30, M = D.pop.marks;
+    const svgPop = document.getElementById("svgPop");
+    const merged = [
+      { idx: 0, text: M[0].text + " → " + M[1].text.replace("앞 40 cm 안 → ", "0.2 s 뒤 ") , m: M[0] },
+      ...M.slice(2).map((m, i) => ({ idx: i + 1, text: m.text, m })),
+    ];
+    const g = drawMap(svgPop, pop, { crop: [-82, 38, 70, 225], big: true, pathW: 2.4, wallW: 2 });
+    const OFF = [[16, 6], [16, -2], [-16, 10], [-16, 2], [-16, -4], [16, 0]];
+    merged.forEach((s, i) => {
+      const [ox, oy] = OFF[i] || [14, 0], x = s.m.x, y = -s.m.y;
+      el("line", { x1: x, y1: y, x2: x + ox * 0.62, y2: y + oy * 0.62, stroke: "var(--mark)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, g);
+      el("circle", { cx: x, cy: y, r: 1.8, fill: "var(--mark)" }, g);
+      el("circle", { cx: x + ox, cy: y + oy, r: 5.6, fill: "var(--mark)" }, g);
+      const t = el("text", { x: x + ox, y: y + oy + 2.6, "text-anchor": "middle", "font-size": 7.4, "font-family": "IBM Plex Mono, monospace", fill: "var(--mark-ink)" }, g);
+      t.textContent = i + 1;
+    });
+    const ol = document.getElementById("popSteps");
+    merged.forEach((s, i) => {
+      const li = document.createElement("li");
+      const dt = s.m.t - D.pop.appear_t;
+      li.innerHTML = `<span class="num">${i + 1}</span><span class="t">${dt <= 0 ? "0 s" : "+" + dt.toFixed(1) + " s"}</span><span>${s.text}</span>`;
+      ol.appendChild(li);
+    });
+    document.getElementById("popFmin").textContent = D.pop.fmin.toFixed(1) + " cm";
+    const tob = document.querySelector("#tblObs tbody");
+    ["box_free", "box_wall", "pop20", "pop30", "pop45", "slide"].forEach((n) => {
+      const c = byName[n];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><code>${n}</code></td><td>${c.what}</td><td class="n ${c.pass === c.runs ? "okc" : "badc"}">${c.pass} / ${c.runs}</td><td class="n">${fmtT(c.tmin, c.tmax)}</td><td class="n">${c.cmax}</td>`;
+      tob.appendChild(tr);
+    });
+    // 질문 3: 카드
+    const groups = document.getElementById("groups"); groups.innerHTML = "";
+    const order = [];
+    D.courses.forEach((c) => { if (!order.includes(c.group)) order.push(c.group); });
+    order.forEach((gname) => {
+      const sec = document.createElement("div"); sec.className = "group";
+      const cs = D.courses.filter((c) => c.group === gname);
+      const ok = cs.reduce((a, c) => a + c.pass, 0), tot = cs.reduce((a, c) => a + c.runs, 0);
+      sec.innerHTML = `<h3>${gname} · ${ok} / ${tot}</h3>`;
+      const grid = document.createElement("div"); grid.className = "cards";
+      cs.forEach((c) => {
+        const card = document.createElement("article"); card.className = "card";
+        const svg = document.createElementNS(NS, "svg"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${c.title} 경로`);
+        card.appendChild(svg);
+        drawMap(svg, c);
+        const res = `<span class="${c.pass === c.runs ? "okc" : "badc"}">${c.pass}/${c.runs} 완주</span> · ${fmtT(c.tmin, c.tmax)} · 접촉 ${c.cmax}` + (c.err != null ? ` · 벽 오차 ${c.err} cm` : "");
+        card.insertAdjacentHTML("beforeend",
+          `<div class="name"><b>${c.title}</b><span class="id">${c.name}</span></div><div class="what">${c.what}</div><div class="res">${res}</div>` +
+          `<div class="cmd"><code>${c.cmd}</code><button class="copy" type="button">복사</button></div>`);
+        const btn = card.querySelector("button.copy"), code = card.querySelector(".cmd code");
+        btn.addEventListener("click", () => copyCmd(btn, code));
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid); groups.appendChild(sec);
+    });
+  }
+
+  fetch("courses_data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render).catch((e) => {
+    const p = document.getElementById("loading"); if (p) { p.textContent = "결과 파일 courses_data.json 을 읽지 못했습니다 (" + e.message + "). 페이지를 새로 고쳐 주세요."; p.classList.add("err"); }
+  });
+})();
+</script>
