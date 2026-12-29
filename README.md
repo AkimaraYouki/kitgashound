@@ -68,13 +68,17 @@
   <img src="docs/media/kin_eqs.png" width="55%" alt="순기구학과 역기구학 식">
 </p>
 
-고관절 각 $q_h$, 무릎 각 $q_k$, 링크 길이 $L = 100$mm로 두고 고관절을 원점으로 발끝 위치 $(y, z)$를 구합니다.
+고관절 각 $`q_h`$, 무릎 각 $`q_k`$, 링크 길이 $`L = 100`$mm로 두고 고관절을 원점으로 발끝 위치 $`(y, z)`$를 구합니다.
 
-$$y = L\sin q_h + L\sin(q_h + q_k), \qquad z = -L\cos q_h - L\cos(q_h + q_k)$$
+```math
+y = L\sin q_h + L\sin(q_h + q_k), \qquad z = -L\cos q_h - L\cos(q_h + q_k)
+```
 
-$$q_k = \cos^{-1}\frac{y^2 + z^2 - 2L^2}{2L^2}, \qquad q_h = \operatorname{atan2}(y, -z) - \operatorname{atan2}(L\sin q_k,\ L + L\cos q_k)$$
+```math
+q_k = \cos^{-1}\frac{y^2 + z^2 - 2L^2}{2L^2}, \qquad q_h = \mathrm{atan2}(y, -z) - \mathrm{atan2}(L\sin q_k,\ L + L\cos q_k)
+```
 
-발끝이 고관절 바로 아래 160mm에 있으면 $q_k = 73.7°$, $q_h = -36.9°$입니다. 바퀴에는 조향축이 없어서 좌우 바퀴 속도 차로 돕니다($u_L = v - k_s\omega$, $u_R = v + k_s\omega$). 엔코더가 없어서 속도는 자를 대고 쟀고, PWM 50%에서 25cm/s, 65%에서 34cm/s였습니다.
+발끝이 고관절 바로 아래 160mm에 있으면 $`q_k = 73.7^\circ`$, $`q_h = -36.9^\circ`$입니다. 바퀴에는 조향축이 없어서 좌우 바퀴 속도 차로 돕니다($`u_L = v - k_s\omega`$, $`u_R = v + k_s\omega`$). 엔코더가 없어서 속도는 자를 대고 쟀고, PWM 50%에서 25cm/s, 65%에서 34cm/s였습니다.
 
 ## 제어 구조
 
@@ -98,7 +102,7 @@ $$q_k = \cos^{-1}\frac{y^2 + z^2 - 2L^2}{2L^2}, \qquad q_h = \operatorname{atan2
   <img src="docs/media/pid_block.png" width="53%" alt="PID 블록도">
 </p>
 
-오른쪽 벽 거리 $d_R$을 20cm로 맞춥니다. $K_P = 12$, $K_I = 1.2$, $K_D = 4$입니다. D항에는 15Hz 초음파 거리를 미분하지 않고, 자이로로 구한 로봇 방향과 벽 방향의 차 $\psi_w - \psi$를 넣었습니다. 벽과 θ만큼 틀어진 채 가면 거리가 $v\sin\theta$로 변하므로 각도가 미분항 역할을 합니다. 적분은 오차 4cm 안에서만 쌓고 ±10°로 묶어 와인드업을 막았습니다.
+오른쪽 벽 거리 $`d_R`$을 20cm로 맞춥니다. $`K_P = 12`$, $`K_I = 1.2`$, $`K_D = 4`$입니다. D항에는 15Hz 초음파 거리를 미분하지 않고, 자이로로 구한 로봇 방향과 벽 방향의 차 $`\psi_w - \psi`$를 넣었습니다. 벽과 θ만큼 틀어진 채 가면 거리가 $`v\sin\theta`$로 변하므로 각도가 미분항 역할을 합니다. 적분은 오차 4cm 안에서만 쌓고 ±10°로 묶어 와인드업을 막았습니다.
 
 ### 턱 넘기
 
